@@ -1,46 +1,87 @@
 # Playing Speed Adjuster (PSA)
 
-PSA is a bookmarklet that opens a small floating panel for the HTML5 `<audio>` and `<video>` on the current page. It works on any site; nothing in it is specific to one site.
+PSA controls the speed of the HTML5 `<audio>` and `<video>` on any web page, from 0.25× to 4×. It comes as a **bookmarklet** for any browser, on computers and phones, and as an **extension for Firefox** that runs on its own. Nothing in it is specific to one site, and it makes no network requests.
 
 <img src="docs/panel.png" alt="The PSA panel on a YouTube video: title and status, −10s / Pause / +20s buttons, the speed readout at 1.50× with − and + buttons, speed presets, and &quot;Just this channel&quot; switched on" width="320">
 
-- Speed from 0.25× to 4×: −/+ in 0.05 steps, presets (1, 1.25, 1.5, 1.75, 2, 2.5, 3), click the readout and type a value (`1.6`, `1.6x`, `160%`), or use the [keyboard shortcuts](#keyboard-shortcuts).
-- Applies the speed to **every** audio and video element on the page, including ones added later, ones inside open shadow roots and same-origin iframes, and off-page `new Audio()` players.
-- Remembers the speed (and panel position) per site in `localStorage`. On a YouTube video, **Just this channel** (under the presets, or in the pill's speed menu) keeps a speed for that channel only, such as 1× for music, while other channels keep the site's. It also remembers where you left off in long recordings: play one again from the start and the panel offers **Resume at 12:34**.
-- Keeps re-applying the speed so sites that reset `playbackRate` don't win.
-- Play/Pause, −10 s / +20 s skips, a best-effort title and the real time left at your speed for the active item (the one that most recently started playing), plus a picture-in-picture button for videos. Use ‹ › to pick another item; the one you pick is outlined on the page, and scrolled into view if needed.
+## Features
+
+### Speed
+
+- Any speed from 0.25× to 4×: − and + in 0.05 steps, presets (1, 1.25, 1.5, 1.75, 2, 2.5, 3), click the readout and type a value (`1.6`, `1.6x`, `160%`), scroll over the pill, or use the [keyboard shortcuts](#shortcuts).
+- A **speed flash**: when you change the speed with the keys while the full panel is closed, the new speed shows big over the player for a moment.
+- The speed rolls to its new value in the panel, the pill and the flash.
+- Applies to **every** audio and video element on the page, including ones added later, ones inside open shadow roots and same-origin iframes, and off-page `new Audio()` players.
+- Keeps re-applying the speed so sites that reset it don't win; a site that keeps fighting gets its player's speed locked ("speed locked" in the panel).
 - Live streams (live radio, anything without an end) stay at normal speed, since speeding them up only causes buffering.
-- Drag the panel by its top bar, or minimize it (or double-click the bar) to a small pill, remembered per site. The pill is just a blue dot and the speed until you point at it (or tab to it, or open its menu); then it shows PSA, − and + for 0.05 steps, a menu of common speeds behind the speed (which also drags the pill when pressed and moved; scrolling over the pill steps the speed), and the dot glows briefly when the pill appears or the speed changes, so it's easy to spot. In fullscreen it has a spot of its own: the top-left corner until you drag it during fullscreen, then wherever you left it (per site). There PSA fades away after 3 s without mouse movement, coming back when you move the mouse or the speed changes. While the mouse is over an embedded player, where PSA can't see it move, it doesn't fade. It stays open until you click × or run the bookmarklet again, and stays on top of fullscreen video and the page's own dialogs and popovers.
+
+### Remembers
+
+- **Each site keeps its own speed**, and the panel's position.
+- **Just this channel**: on a YouTube video, the switch under the presets (or in the pill's speed menu) keeps a speed for that channel only, such as 1× for music, while other channels keep the site's.
+- **Your place in long recordings**: play one again from the start and the panel offers **Resume at 12:34**.
+
+### What's playing
+
+- Play/Pause and −10 s / +20 s skips for the active item (the one that most recently started playing).
+- A best-effort title, and the real time left at your speed.
+- Picture-in-picture for videos.
+- With several players, ‹ › picks another; the one you pick is outlined on the page and scrolled into view.
+
+### Panel and pill
+
+- A small floating panel, frosted glass, that you can drag by its top bar.
+- Minimize it (or double-click the bar) to a **pill**: just a blue dot and the speed until you point at it, then PSA, − and +, and a menu of common speeds behind the speed. Drag the pill by its speed, and scroll over it to step the speed. Its dot glows when it appears or the speed changes.
+- In fullscreen it has a spot of its own (top-left until you move it there) and fades after 3 s without mouse movement, coming back when you move the mouse or change the speed.
+- Stays on top of fullscreen video and the page's own dialogs and popovers.
+
+### Firefox extension
+
+Everything above, plus:
+
+- **Runs on its own** on every page, applying your speed and saving your place without a click.
+- **The pill appears by itself** when something starts playing with sound (muted autoplay, such as ads, doesn't count).
+- **Embedded players**, such as a YouTube video in a blog, follow the page's speed. When the page has no player of its own, the panel names the embedded one's site.
+- **Shortcuts on every page** with a player, which can be turned off in settings.
+- **Toolbar button** (or <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd>): shows or hides the panel. Where PSA isn't running, it opens a popup that says why, shows the time saved this month and, on a skipped site, turns PSA back on. The icon has a light version for dark themes.
+- **Turn off PSA on a site** from the bottom of the panel; the site joins the sites to skip.
+- **Time saved**: playing faster than 1× adds up the time it saves you, shown at the top of the settings page with the last seven days. It is counted only in your browser.
+- **Settings**, in a tab of their own:
+  - a default speed for sites without one;
+  - switches for the pill and the keyboard shortcuts;
+  - the sites to skip (add one by name or address, remove one with ×);
+  - the saved sites, with the YouTube channels that have a speed of their own, each of which can be forgotten.
+- **Welcome page** on install, with a sample tune to try the pill and the keys on. Nothing done there is saved.
+- **What's new**: after an update with something new, a small **New** tag beside the version in the panel opens a page with what changed. It goes away once clicked, or after two weeks.
+- **Private windows** use your saved speeds but save nothing.
+- **Brings over** the speed and places the bookmarklet saved on a site, on its first visit there.
+- **Updates itself.** It needs Firefox 140 or later (142 on Android).
+
+## Shortcuts
+
+| Shortcut | Action |
+| --- | --- |
+| <kbd>]</kbd> | Speed up by 0.05 |
+| <kbd>[</kbd> | Slow down by 0.05 |
+| <kbd>&#92;</kbd> | Set 1.5×, or back to 1× if already at 1.5× |
+| <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd> | Show or hide the panel (extension; change it in Firefox's **Manage Extension Shortcuts**) |
+| Scroll over the pill | Speed up (scroll up) or slow down (scroll down) by 0.05 |
+| Click the speed readout | Type a speed: <kbd>Enter</kbd> sets it, <kbd>Esc</kbd> cancels |
+| Double-click the panel's top bar | Minimize to the pill |
+| Click PSA on the pill | Open the full panel (or <kbd>Enter</kbd> / <kbd>Space</kbd> when it has focus) |
+| <kbd>Esc</kbd> | Close the pill's speed menu |
+
+`[` `]` `\` work while the bookmarklet's panel is open, minimized too, and in the extension on any page with a player. They're ignored while you type in a text field. ⌘ and Ctrl combinations are left to the browser (⌘[ is still Back). When PSA handles a key, the page doesn't also get it.
 
 ## Install
 
-**[Open the install page](https://codexjdub.github.io/Playing-Speed-Adjuster/)** and drag the **PSA** button onto your bookmarks bar. The page also has demo tracks to try it on.
+**Bookmarklet:** **[open the install page](https://codexjdub.github.io/Playing-Speed-Adjuster/)** and drag the **PSA** button onto your bookmarks bar. The page also has demo tracks to try it on. Click the bookmark on a page with audio or video to open the panel; click it again, or ×, to close it.
 
 Or copy and paste: open [`dist/bookmarklet.txt`](dist/bookmarklet.txt) on GitHub and click **Copy raw file**. Create a bookmark named `PSA` and paste the copied line as its URL. In Safari, bookmark any page, then use **Edit Address…** on it.
 
+**Firefox extension:** **[add PSA from Firefox Add-ons](https://addons.mozilla.org/firefox/addon/playing-speed-adjuster-psa/)**.
+
 The [test page](https://codexjdub.github.io/Playing-Speed-Adjuster/test/test-page.html) has many kinds of players and a button that runs automated checks.
-
-Click the bookmark on a page with audio or video to open the panel. Click it again, or click ×, to close it.
-
-In Firefox, you can [add the extension](https://addons.mozilla.org/firefox/addon/playing-speed-adjuster-psa/) instead; see [Firefox extension](#firefox-extension).
-
-## Firefox extension
-
-In Firefox, **[add PSA from Firefox Add-ons](https://addons.mozilla.org/firefox/addon/playing-speed-adjuster-psa/)** to have it run on its own. It applies your speed and saves your place on every page, shows a small speed pill when something starts playing with sound (muted autoplay, such as ads, doesn't count), and opens the full panel from its toolbar button (or <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd>). Players embedded from other sites, such as a YouTube video in a blog, follow the page's speed; when the page has no player of its own, the panel names the embedded one's site. **Turn off PSA on …** at the bottom of the panel stops it on that site and adds the site to the sites to skip; where PSA isn't running, the toolbar button says why and, on a skipped site, turns it back on. The toolbar icon has a light version for dark themes. Its settings page, which opens in a tab of its own, has a speed for sites without one of their own, switches for the pill and the keyboard shortcuts, the sites to skip (add one by name or address, remove one with ×), and the sites with a saved speed or places, and under each the YouTube channels with a speed of their own, each of which can be forgotten on its own. On its first visit to a site, it brings over the speed and places the bookmarklet saved there, then removes them from the site's storage. Playing faster than 1× adds up the time you save, shown at the top of the settings page with the last seven days (and in the toolbar popup); it is counted only in your browser. On install it opens a welcome page with a sample tune to try the pill and the keys on, where nothing is saved. After an update with something new, a small **New** tag beside the version in the panel opens a page with what changed; it goes away once clicked, or after two weeks. In private windows it uses your saved speeds but saves nothing. It updates itself, and needs Firefox 140 or later (142 on Android).
-
-## Keyboard shortcuts
-
-While the panel is open, including minimized:
-
-| Key | Action |
-| --- | --- |
-| `[` | Slow down by 0.05 |
-| `]` | Speed up by 0.05 |
-| `\` | Set 1.5×, or back to 1× if already at 1.5× |
-
-Unless the full panel is open, the new speed also flashes big over the player for a moment. Scrolling over the pill steps the speed the same way.
-
-They're ignored while you type in a text field, and ⌘ or Ctrl combinations are left to the browser (⌘[ is still Back). When PSA handles a key, the page doesn't also receive it.
 
 ## Updating
 
