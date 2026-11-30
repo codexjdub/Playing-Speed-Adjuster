@@ -221,8 +221,10 @@ const handlers = {
   // The panel's "New" tag: what's new opens in a tab of its own, and the tag is done with.
   async news(message, sender) {
     if (sender.frameId !== 0) return;
+    const { news } = await browser.storage.local.get('news');
+    const version = news && typeof news.version === 'string' ? news.version : '';
     await browser.storage.local.remove('news');
-    await browser.tabs.create({ url: 'welcome.html?new', index: sender.tab.index + 1 });
+    await browser.tabs.create({ url: 'welcome.html?new=' + encodeURIComponent(version), index: sender.tab.index + 1 });
   },
 
   async badge(message, sender) {
@@ -291,13 +293,12 @@ browser.action.setBadgeBackgroundColor({ color: '#5ea8ff' });
 browser.action.setBadgeTextColor({ color: '#0b1b2e' });
 
 // A welcome page with a sample to try PSA on, once, when it is installed (not for a temporary install while
-// testing). An update to a version with news (news.js) only notes it: the panel offers it with a "New" tag
-// for two weeks, and nothing opens unasked.
+// testing). An update that passes a version with news (news.js) only notes it: the panel offers the newest
+// such news with a "New" tag for two weeks, and nothing opens unasked. An update with no news of its own
+// leaves news not yet seen as it is.
 const NEWS_DAYS = 14;
-browser.runtime.onInstalled.addListener(({ reason, temporary }) => {
-  const version = browser.runtime.getManifest().version;
+browser.runtime.onInstalled.addListener(({ reason, temporary, previousVersion }) => {
   if (reason === 'install' && !temporary) browser.tabs.create({ url: 'welcome.html' }).catch(() => {});
-  if (reason === 'update' && NEWS[version]) {
-    browser.storage.local.set({ news: { version, until: Date.now() + NEWS_DAYS * 24 * 60 * 60 * 1000 } });
-  }
+  const version = reason === 'update' ? newsSince(previousVersion, browser.runtime.getManifest().version) : '';
+  if (version) browser.storage.local.set({ news: { version, until: Date.now() + NEWS_DAYS * 24 * 60 * 60 * 1000 } });
 });

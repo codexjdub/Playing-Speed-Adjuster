@@ -95,9 +95,12 @@
   ['play', 'pause', 'ratechange', 'timeupdate'].forEach((type) => sample.addEventListener(type, show));
   field('settings').addEventListener('click', () => browser.runtime.openOptionsPage());
 
-  // welcome.html?new, from the panel's "New" tag after an update: this version's news above the sample.
-  const version = browser.runtime.getManifest().version;
-  if (new URLSearchParams(location.search).has('new') && NEWS[version]) {
+  // welcome.html?new=<version>, from the panel's "New" tag after an update: that version's news above the
+  // sample (without a version, the installed one's).
+  const params = new URLSearchParams(location.search);
+  const asked = params.get('new');
+  const version = asked && Object.hasOwn(NEWS, asked) ? asked : browser.runtime.getManifest().version;
+  if (params.has('new') && Object.hasOwn(NEWS, version)) {
     document.title = "What's new in PSA " + version;
     document.querySelector('h1').textContent = "What's new in PSA " + version;
     document.querySelector('header p').textContent = 'PSA updated itself. Here is what changed, with the tune below to try it on.';

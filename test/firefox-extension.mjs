@@ -22,6 +22,9 @@ import firefox from 'selenium-webdriver/firefox.js';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const version = readFileSync(join(root, 'src', 'psa.js'), 'utf8').match(/const VERSION = '([^']+)'/)[1];
+// news.js, run here: NEWS and newsSince, which picks what an update shows.
+const { NEWS, newsSince } = new Function(readFileSync(join(root, 'src', 'firefox', 'news.js'), 'utf8') + '; return { NEWS, newsSince };')();
+const newsVersion = Object.keys(NEWS)[0];
 const port = 8767;
 // The page and its embedded player come from different origins: 127.0.0.1 and localhost.
 const frameUrl = `http://localhost:${port}/test/extension-frame.html`;
@@ -352,8 +355,11 @@ try {
     'return (window.wrappedJSObject || window).browser.storage.local.get(null).then((all) => Object.keys(all).filter((k) => k.includes("moz-extension")).join(" "));'
   );
   check(welcomeKeys === '', 'nothing is saved for the welcome page', welcomeKeys);
+  // Which news an update shows: the newest it passes, and none when it passes none (news not yet seen stays).
+  const picks = [newsSince('1.12.0', '9.0.0'), newsSince(newsVersion, '9.0.0'), newsSince('1.12.0', '1.12.5'), newsSince('1.9.3', '1.10.0')].join(' ');
+  check(picks === newsVersion + '   ', 'an update shows the newest news it passes, and none when it passes none', JSON.stringify(picks));
   // After an update with news, as onInstalled notes it: the panel shows a "New" tag that opens what's new.
-  await run(`return (window.wrappedJSObject || window).browser.storage.local.set({ news: { version: "${version}", until: Date.now() + 60000 } });`);
+  await run(`return (window.wrappedJSObject || window).browser.storage.local.set({ news: { version: "${newsVersion}", until: Date.now() + 60000 } });`);
   await driver.close();
   await driver.switchTo().window(pageTab);
   await driver.navigate().refresh();
@@ -372,7 +378,7 @@ try {
   if (newsTab) {
     await driver.switchTo().window(newsTab);
     const newsText = await until('const n = document.getElementById("news"); return n && !n.hidden && document.querySelector("h1").textContent + " / " + n.querySelectorAll("li").length');
-    check(newsText === "What's new in PSA " + version + ' / 5', "the tab shows what's new in this version", newsText);
+    check(newsText === "What's new in PSA " + newsVersion + ' / ' + NEWS[newsVersion].length, "the tab shows that version's news", newsText);
     const cleared = await run('return (window.wrappedJSObject || window).browser.storage.local.get("news").then((o) => !o.news);');
     check(cleared === true, 'the news is cleared once seen', cleared);
     await driver.close();
